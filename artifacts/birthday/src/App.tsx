@@ -72,12 +72,12 @@ const PhotoCard = ({
     className={`relative bg-white rounded-2xl overflow-hidden shadow-xl${large ? " col-span-2" : ""}`}
     data-testid={`photo-card-${index}`}
   >
-    <div className={`${large ? "aspect-[16/9]" : "aspect-[4/5]"} bg-secondary/40 relative overflow-hidden`}>
+    <div className={`${large ? "aspect-[3/4]" : "aspect-[4/5]"} bg-secondary/40 relative overflow-hidden`}>
       {src ? (
         <img
           src={src}
           alt={caption}
-          className={`w-full h-full object-cover${large ? " object-top" : ""}`}
+          className={`w-full h-full ${large ? "object-contain" : "object-cover object-center"}`}
         />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-primary/40 gap-3">
