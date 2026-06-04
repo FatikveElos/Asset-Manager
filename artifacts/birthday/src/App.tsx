@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect } from "react";
+import photo1 from "@assets/WhatsApp_Image_2026-06-04_at_14.06.44_1780571340285.jpeg";
+import photo2 from "@assets/WhatsApp_Image_2026-06-04_at_14.07.06_(1)_1780571408641.jpeg";
+import photo3 from "@assets/WhatsApp_Image_2026-06-04_at_14.07.44_(1)_1780571478949.jpeg";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Heart, Music, VolumeX } from "lucide-react";
 
@@ -110,11 +113,10 @@ export default function App() {
   const y1 = useTransform(scrollYProgress, [0, 1], [0, 180]);
   const opacityFade = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
 
-  // Photos array — add real photo paths here when available
   const photos = [
-    { caption: "İlk Anımız", src: undefined },
-    { caption: "Birlikte Güldüğümüz An", src: undefined },
-    { caption: "En Sevdiğim Gülüşün", src: undefined },
+    { caption: "İlk Anımız", src: photo1 },
+    { caption: "Birlikte Güldüğümüz An", src: photo2 },
+    { caption: "En Sevdiğim Gülüşün", src: photo3 },
     { caption: "Seninle Her Yer Güzel", src: undefined },
   ];
 
