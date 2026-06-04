@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import photo1 from "@assets/WhatsApp_Image_2026-06-04_at_14.06.44_1780571340285.jpeg";
 import photo2 from "@assets/WhatsApp_Image_2026-06-04_at_14.07.06_(1)_1780571408641.jpeg";
 import photo3 from "@assets/WhatsApp_Image_2026-06-04_at_14.07.44_(1)_1780571478949.jpeg";
+import photo4 from "@assets/WhatsApp_Image_2026-06-04_at_14.08.10_(2)_1780571573661.jpeg";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { Heart, Music, VolumeX } from "lucide-react";
 
@@ -51,30 +52,33 @@ const FloatingHearts = () => {
   );
 };
 
-// Photo placeholder component — replace src with real photo paths later
 const PhotoCard = ({
   src,
   caption,
   index,
-  placeholder,
+  large,
 }: {
   src?: string;
   caption: string;
   index: number;
-  placeholder?: boolean;
+  large?: boolean;
 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 30, rotate: index % 2 === 0 ? -2 : 2 }}
+    initial={{ opacity: 0, y: 30, rotate: large ? 0 : index % 2 === 0 ? -1.5 : 1.5 }}
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true, margin: "-60px" }}
-    transition={{ duration: 0.8, delay: index * 0.15 }}
-    whileHover={{ scale: 1.03, rotate: 0 }}
-    className="relative bg-white rounded-xl overflow-hidden shadow-xl"
+    transition={{ duration: 0.8, delay: index * 0.12 }}
+    whileHover={{ scale: 1.02, rotate: 0 }}
+    className={`relative bg-white rounded-2xl overflow-hidden shadow-xl${large ? " col-span-2" : ""}`}
     data-testid={`photo-card-${index}`}
   >
-    <div className="aspect-[4/5] bg-secondary/40 relative overflow-hidden">
-      {src && !placeholder ? (
-        <img src={src} alt={caption} className="w-full h-full object-cover" />
+    <div className={`${large ? "aspect-[16/9]" : "aspect-[4/5]"} bg-secondary/40 relative overflow-hidden`}>
+      {src ? (
+        <img
+          src={src}
+          alt={caption}
+          className={`w-full h-full object-cover${large ? " object-top" : ""}`}
+        />
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center text-primary/40 gap-3">
           <Heart className="w-10 h-10 fill-primary/20" />
@@ -83,10 +87,10 @@ const PhotoCard = ({
           </span>
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-primary/15 to-transparent" />
     </div>
     <div className="p-4 bg-white text-center">
-      <p className="font-script text-2xl text-primary">{caption}</p>
+      <p className={`font-script text-primary${large ? " text-3xl" : " text-2xl"}`}>{caption}</p>
     </div>
   </motion.div>
 );
@@ -114,10 +118,10 @@ export default function App() {
   const opacityFade = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
 
   const photos = [
-    { caption: "İlk Anımız", src: photo1 },
-    { caption: "Birlikte Güldüğümüz An", src: photo2 },
-    { caption: "En Sevdiğim Gülüşün", src: photo3 },
-    { caption: "Seninle Her Yer Güzel", src: undefined },
+    { caption: "İlk Anımız", src: photo1, large: true },
+    { caption: "Birlikte Güldüğümüz An", src: photo2, large: false },
+    { caption: "En Sevdiğim Gülüşün", src: photo3, large: false },
+    { caption: "Seninle Her Yer Güzel", src: photo4, large: false },
   ];
 
   return (
@@ -310,14 +314,14 @@ export default function App() {
                 </p>
               </motion.div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+              <div className="grid grid-cols-2 gap-4 md:gap-6">
                 {photos.map((photo, i) => (
                   <PhotoCard
                     key={i}
                     index={i}
                     src={photo.src}
                     caption={photo.caption}
-                    placeholder={!photo.src}
+                    large={photo.large}
                   />
                 ))}
               </div>
