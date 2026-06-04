@@ -1,18 +1,19 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Heart } from "lucide-react";
+import { Heart, Music, MusicOff } from "lucide-react";
+
+const YOUTUBE_VIDEO_ID = "Nq4fzLfNhzE";
 
 const FloatingHearts = () => {
   const [hearts, setHearts] = useState<{ id: number; left: number; delay: number; duration: number; size: number }[]>([]);
 
   useEffect(() => {
-    // Generate a set of floating hearts
-    const newHearts = Array.from({ length: 25 }).map((_, i) => ({
+    const newHearts = Array.from({ length: 20 }).map((_, i) => ({
       id: i,
       left: Math.random() * 100,
-      delay: Math.random() * 5,
-      duration: 10 + Math.random() * 15,
-      size: 10 + Math.random() * 20,
+      delay: Math.random() * 6,
+      duration: 12 + Math.random() * 14,
+      size: 8 + Math.random() * 18,
     }));
     setHearts(newHearts);
   }, []);
@@ -22,12 +23,12 @@ const FloatingHearts = () => {
       {hearts.map((heart) => (
         <motion.div
           key={heart.id}
-          className="absolute bottom-[-50px] text-primary/30"
-          initial={{ y: 0, x: 0, opacity: 0, rotate: 0 }}
+          className="absolute bottom-[-50px] text-primary/25"
+          initial={{ y: 0, opacity: 0, rotate: 0 }}
           animate={{
-            y: -1200,
-            x: Math.sin(heart.id) * 100,
-            opacity: [0, 0.8, 0],
+            y: -1300,
+            x: Math.sin(heart.id * 0.7) * 80,
+            opacity: [0, 0.7, 0],
             rotate: 360,
           }}
           transition={{
@@ -47,31 +48,89 @@ const FloatingHearts = () => {
   );
 };
 
+// Photo placeholder component — replace src with real photo paths later
+const PhotoCard = ({
+  src,
+  caption,
+  index,
+  placeholder,
+}: {
+  src?: string;
+  caption: string;
+  index: number;
+  placeholder?: boolean;
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: 30, rotate: index % 2 === 0 ? -2 : 2 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: "-60px" }}
+    transition={{ duration: 0.8, delay: index * 0.15 }}
+    whileHover={{ scale: 1.03, rotate: 0 }}
+    className="relative bg-white rounded-xl overflow-hidden shadow-xl"
+    data-testid={`photo-card-${index}`}
+  >
+    <div className="aspect-[4/5] bg-secondary/40 relative overflow-hidden">
+      {src && !placeholder ? (
+        <img src={src} alt={caption} className="w-full h-full object-cover" />
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center text-primary/40 gap-3">
+          <Heart className="w-10 h-10 fill-primary/20" />
+          <span className="text-sm font-serif text-center px-4 leading-snug text-primary/50">
+            Fotoğraf yakında eklenecek
+          </span>
+        </div>
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
+    </div>
+    <div className="p-4 bg-white text-center">
+      <p className="font-script text-2xl text-primary">{caption}</p>
+    </div>
+  </motion.div>
+);
+
 export default function App() {
   const [entered, setEntered] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [musicPlaying, setMusicPlaying] = useState(true);
+  const ytRef = useRef<HTMLIFrameElement | null>(null);
 
   const handleEnter = () => {
     setEntered(true);
-    if (audioRef.current) {
-      audioRef.current.volume = 0.4;
-      audioRef.current.play().catch(e => console.log("Audio play failed:", e));
-    }
+  };
+
+  const toggleMusic = () => {
+    if (!ytRef.current) return;
+    const msg = musicPlaying
+      ? '{"event":"command","func":"pauseVideo","args":""}'
+      : '{"event":"command","func":"playVideo","args":""}';
+    ytRef.current.contentWindow?.postMessage(msg, "*");
+    setMusicPlaying((p) => !p);
   };
 
   const { scrollYProgress } = useScroll();
-  const y1 = useTransform(scrollYProgress, [0, 1], [0, 200]);
-  const y2 = useTransform(scrollYProgress, [0, 1], [0, -100]);
-  const opacityFade = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, 180]);
+  const opacityFade = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
+
+  // Photos array — add real photo paths here when available
+  const photos = [
+    { caption: "İlk Anımız", src: undefined },
+    { caption: "Birlikte Güldüğümüz An", src: undefined },
+    { caption: "En Sevdiğim Gülüşün", src: undefined },
+    { caption: "Seninle Her Yer Güzel", src: undefined },
+  ];
 
   return (
     <div className="min-h-[100dvh] w-full bg-background relative selection:bg-primary/20">
-      <audio
-        ref={audioRef}
-        src="https://cdn.pixabay.com/download/audio/2022/10/25/audio_247cd58110.mp3?filename=romantic-acoustic-guitar-122978.mp3"
-        loop
-        preload="auto"
-      />
+
+      {/* Hidden YouTube player for background music */}
+      {entered && (
+        <iframe
+          ref={ytRef}
+          src={`https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&loop=1&playlist=${YOUTUBE_VIDEO_ID}&enablejsapi=1&controls=0&fs=0&rel=0&modestbranding=1`}
+          allow="autoplay"
+          className="absolute w-0 h-0 opacity-0 pointer-events-none"
+          title="background-music"
+        />
+      )}
 
       <AnimatePresence mode="wait">
         {!entered ? (
@@ -80,34 +139,66 @@ export default function App() {
             className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-primary text-primary-foreground"
             exit={{ opacity: 0, transition: { duration: 1.5, ease: "easeInOut" } }}
           >
+            {/* Splash background shimmer */}
+            <div className="absolute inset-0 overflow-hidden">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <motion.div
+                  key={i}
+                  className="absolute rounded-full bg-white/10"
+                  style={{
+                    width: 60 + Math.random() * 120,
+                    height: 60 + Math.random() * 120,
+                    left: `${Math.random() * 100}%`,
+                    top: `${Math.random() * 100}%`,
+                  }}
+                  animate={{
+                    scale: [1, 1.4, 1],
+                    opacity: [0.05, 0.2, 0.05],
+                  }}
+                  transition={{
+                    duration: 4 + i * 0.5,
+                    repeat: Infinity,
+                    delay: i * 0.3,
+                  }}
+                />
+              ))}
+            </div>
+
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="text-center px-6"
+              transition={{ duration: 1.2, delay: 0.4 }}
+              className="text-center px-8 z-10"
             >
-              <h1 className="text-3xl md:text-5xl font-sans mb-12 tracking-wide font-light">
+              <motion.div
+                animate={{ scale: [1, 1.08, 1] }}
+                transition={{ repeat: Infinity, duration: 2.5 }}
+                className="mb-8"
+              >
+                <Heart className="w-14 h-14 mx-auto fill-white/80 text-white/80" />
+              </motion.div>
+              <h1 className="text-3xl md:text-5xl font-sans mb-4 tracking-wide font-light">
                 Sadece Senin İçin...
               </h1>
+              <p className="text-white/60 font-serif text-base mb-12 italic">
+                Hazırsan, bir dokunum yeter
+              </p>
               <motion.button
                 onClick={handleEnter}
-                className="group relative inline-flex items-center justify-center px-8 py-4 bg-background text-primary rounded-full font-serif text-lg overflow-hidden shadow-2xl transition-transform hover:scale-105"
-                whileHover={{ scale: 1.05 }}
+                className="inline-flex items-center justify-center px-10 py-4 bg-white text-primary rounded-full font-serif text-lg shadow-2xl"
+                whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.95 }}
                 animate={{
                   boxShadow: [
                     "0px 0px 0px 0px rgba(255,255,255,0.4)",
-                    "0px 0px 0px 15px rgba(255,255,255,0)",
+                    "0px 0px 0px 18px rgba(255,255,255,0)",
                   ],
                 }}
-                transition={{
-                  repeat: Infinity,
-                  duration: 2,
-                }}
+                transition={{ repeat: Infinity, duration: 2 }}
                 data-testid="button-enter"
               >
-                <span className="relative z-10 flex items-center gap-2">
-                  Dokun Hazırsan <Heart size={20} className="fill-current" />
+                <span className="flex items-center gap-2">
+                  Dokun Hazırsan <Heart size={18} className="fill-current" />
                 </span>
               </motion.button>
             </motion.div>
@@ -121,127 +212,177 @@ export default function App() {
             className="relative z-10"
           >
             <FloatingHearts />
-            
-            {/* Hero Section */}
+
+            {/* Music toggle button */}
+            <motion.button
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 2 }}
+              onClick={toggleMusic}
+              className="fixed top-4 right-4 z-50 bg-primary/80 backdrop-blur-sm text-white rounded-full p-3 shadow-lg"
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              data-testid="button-music-toggle"
+            >
+              {musicPlaying ? <Music size={18} /> : <MusicOff size={18} />}
+            </motion.button>
+
+            {/* ── Hero ── */}
             <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 text-center overflow-hidden">
+              {/* Decorative background orbs */}
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
+                <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl" />
+              </div>
+
               <motion.div style={{ y: y1, opacity: opacityFade }} className="z-10">
-                <motion.h2 
+                <motion.h2
                   initial={{ opacity: 0, y: 30 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 1.5, delay: 0.5 }}
-                  className="font-script text-6xl md:text-8xl lg:text-9xl text-primary mb-6"
+                  transition={{ duration: 1.6, delay: 0.6 }}
+                  className="font-script text-6xl md:text-9xl text-primary mb-6 drop-shadow-sm"
                 >
                   İyi ki Doğdun
                 </motion.h2>
-                <motion.h3 
+                <motion.h3
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  transition={{ duration: 1.5, delay: 1.5 }}
-                  className="font-serif text-2xl md:text-4xl text-foreground/80 tracking-widest uppercase font-light"
+                  transition={{ duration: 1.5, delay: 1.8 }}
+                  className="font-serif text-2xl md:text-4xl text-foreground/70 tracking-widest uppercase font-light"
                 >
                   Sevgilim
                 </motion.h3>
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 1.2, delay: 2.5 }}
+                  className="mt-8 h-[1px] w-32 bg-primary/30 mx-auto"
+                />
               </motion.div>
-              
-              <motion.div 
+
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ delay: 3, duration: 2 }}
-                className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center text-primary/60"
+                transition={{ delay: 3.2, duration: 2 }}
+                className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center text-primary/50"
               >
-                <span className="text-sm uppercase tracking-widest mb-2 font-serif">Aşağı Kaydır</span>
+                <span className="text-xs uppercase tracking-widest mb-2 font-serif">Aşağı Kaydır</span>
                 <motion.div
                   animate={{ y: [0, 10, 0] }}
-                  transition={{ repeat: Infinity, duration: 2 }}
-                  className="h-10 w-[1px] bg-primary/40"
+                  transition={{ repeat: Infinity, duration: 1.8 }}
+                  className="h-10 w-[1px] bg-primary/30"
                 />
               </motion.div>
             </section>
 
-            {/* Message Section */}
+            {/* ── Heartfelt Message ── */}
             <section className="py-24 md:py-32 px-6 max-w-3xl mx-auto text-center">
               <motion.div
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
+                viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 1 }}
               >
-                <Heart className="w-8 h-8 mx-auto text-primary/50 mb-8" />
-                <p className="font-serif text-xl md:text-2xl leading-relaxed text-foreground/90">
-                  Seninle geçen her gün, hayatımın en güzel hediyesi. 
-                  Gülüşünle aydınlanan dünyam, varlığınla anlam buluyor. 
-                  Bugün senin günün, ama asıl kutlanması gereken, benim hayatıma kattığın o eşsiz güzellik.
+                <motion.div
+                  animate={{ scale: [1, 1.12, 1] }}
+                  transition={{ repeat: Infinity, duration: 2 }}
+                  className="mb-8"
+                >
+                  <Heart className="w-8 h-8 mx-auto text-primary/60 fill-primary/40" />
+                </motion.div>
+                <p className="font-serif text-xl md:text-2xl leading-relaxed text-foreground/85 italic">
+                  Seninle geçen her gün, hayatımın en güzel hediyesi.
+                  Gülüşünle aydınlanan dünyam, varlığınla anlam buluyor.
+                  Bugün senin günün — ama asıl kutlanması gereken,
+                  benim hayatıma kattığın o eşsiz güzellik.
                 </p>
-                <div className="mt-8 h-[1px] w-24 bg-primary/20 mx-auto" />
+                <div className="mt-10 h-[1px] w-24 bg-primary/20 mx-auto" />
               </motion.div>
             </section>
 
-            {/* Photo/Memory Section */}
+            {/* ── Photo Gallery ── */}
             <section className="py-20 px-6 max-w-5xl mx-auto">
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 1.2 }}
-                className="relative rounded-2xl overflow-hidden shadow-2xl aspect-[3/4] md:aspect-[16/9]"
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.8 }}
+                className="text-center mb-14"
               >
-                <div className="absolute inset-0 bg-primary/10 mix-blend-multiply z-10" />
-                <img 
-                  src="/couple.png" 
-                  alt="A romantic couple" 
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute bottom-0 left-0 right-0 p-8 md:p-12 bg-gradient-to-t from-black/60 to-transparent z-20">
-                  <h3 className="font-script text-4xl md:text-5xl text-white mb-2">Birlikte...</h3>
-                  <p className="font-serif text-white/90 text-lg md:text-xl">En güzel anılarımız henüz yaşamadıklarımız.</p>
-                </div>
+                <h2 className="font-script text-5xl md:text-6xl text-primary mb-3">Anılarımız</h2>
+                <p className="font-serif text-foreground/50 text-base italic">
+                  Her kare, bir ömürlük hatıra
+                </p>
               </motion.div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                {photos.map((photo, i) => (
+                  <PhotoCard
+                    key={i}
+                    index={i}
+                    src={photo.src}
+                    caption={photo.caption}
+                    placeholder={!photo.src}
+                  />
+                ))}
+              </div>
             </section>
 
-            {/* Poem Section */}
-            <section className="py-24 md:py-32 px-6 bg-primary/5 relative">
-              <div className="max-w-2xl mx-auto text-center">
+            {/* ── Poem Section ── */}
+            <section className="py-24 md:py-32 px-6 bg-primary/5 relative overflow-hidden">
+              <div className="absolute inset-0 pointer-events-none">
+                <div className="absolute top-0 left-0 w-48 h-48 bg-primary/5 rounded-full blur-3xl" />
+                <div className="absolute bottom-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl" />
+              </div>
+              <div className="max-w-2xl mx-auto text-center relative z-10">
                 <motion.div
                   initial={{ opacity: 0, y: 40 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
+                  viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 1 }}
-                  className="space-y-6 font-serif text-lg md:text-xl text-foreground/80 leading-loose italic"
+                  className="space-y-5 font-serif text-lg md:text-xl text-foreground/80 leading-loose italic"
                 >
                   <p>"Seni bulmaktan çok aramak isterim,</p>
                   <p>Seni sevmeden önce anlamak isterim,</p>
                   <p>Seni bir yaşam boyu bitirmek değil de,</p>
                   <p>Sana hep yeniden başlamak isterim."</p>
                   <div className="pt-6">
-                    <span className="font-script text-3xl text-primary">- Özdemir Asaf</span>
+                    <span className="font-script text-3xl text-primary not-italic">— Özdemir Asaf</span>
                   </div>
                 </motion.div>
               </div>
             </section>
 
-            {/* Closing Section */}
+            {/* ── Closing ── */}
             <section className="min-h-[80dvh] flex flex-col items-center justify-center px-6 text-center py-24">
               <motion.div
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, margin: "-100px" }}
+                viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 1.5 }}
                 className="max-w-2xl mx-auto"
               >
-                <h2 className="font-script text-5xl md:text-7xl text-primary mb-8">Seni Çok Seviyorum</h2>
-                <p className="font-serif text-xl md:text-2xl text-foreground/80 mb-12">
+                <h2 className="font-script text-6xl md:text-8xl text-primary mb-8 drop-shadow-sm">
+                  Seni Çok Seviyorum
+                </h2>
+                <p className="font-serif text-xl md:text-2xl text-foreground/70 mb-14 leading-relaxed">
                   Yeni yaşın, sana kalbin kadar güzel şeyler getirsin.
-                  İyi ki doğdun, iyi ki varsın.
+                  <br />
+                  <span className="text-primary/80">İyi ki doğdun, iyi ki varsın.</span>
                 </p>
-                
-                <div className="relative inline-block group cursor-pointer" data-testid="closing-heart">
+
+                <div className="relative inline-block" data-testid="closing-heart">
                   <motion.div
-                    animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ repeat: Infinity, duration: 1.5 }}
+                    animate={{ scale: [1, 1.12, 1] }}
+                    transition={{ repeat: Infinity, duration: 1.6 }}
                   >
                     <Heart className="w-16 h-16 text-primary fill-primary" />
                   </motion.div>
-                  <div className="absolute -inset-4 bg-primary/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <motion.div
+                    animate={{ scale: [1, 1.8, 1], opacity: [0.3, 0, 0.3] }}
+                    transition={{ repeat: Infinity, duration: 1.6 }}
+                    className="absolute inset-0 bg-primary/30 rounded-full blur-xl"
+                  />
                 </div>
               </motion.div>
             </section>
