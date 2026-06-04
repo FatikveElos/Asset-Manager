@@ -8,6 +8,191 @@ import { Heart, Music, VolumeX, PenTool } from "lucide-react";
 
 const YOUTUBE_VIDEO_ID = "Nq4fzLfNhzE";
 
+const STITCH_NORMAL = "https://media.giphy.com/media/H6MBdnD0gfvuA/giphy.gif";
+const STITCH_HAPPY  = "https://media.giphy.com/media/3oEjHGr1Fhz0oyXDtS/giphy.gif";
+const STITCH_SAD    = "https://media.giphy.com/media/RrVzUOXldFe8M/giphy.gif";
+
+const QUESTIONS = [
+  "Beni seviyor musun?",
+  "Mutlu musun benimle?",
+  "Benim olur musun?",
+];
+
+const LoveQuiz = () => {
+  const [currentQ, setCurrentQ] = useState(0);
+  const [noCount, setNoCount] = useState(0);
+  const [hayirPos, setHayirPos] = useState({ x: 0, y: 0 });
+  const [stitchMood, setStitchMood] = useState<"normal" | "happy" | "sad">("normal");
+  const [allDone, setAllDone] = useState(false);
+
+  const evetScale = 1 + noCount * 0.18;
+
+  const moveHayir = () => {
+    const x = (Math.random() > 0.5 ? 1 : -1) * (80 + Math.random() * 120);
+    const y = (Math.random() > 0.5 ? 1 : -1) * (40 + Math.random() * 80);
+    setHayirPos({ x, y });
+    setStitchMood("sad");
+    setNoCount((p) => p + 1);
+  };
+
+  const handleEvet = () => {
+    setStitchMood("happy");
+    setNoCount(0);
+    setHayirPos({ x: 0, y: 0 });
+    if (currentQ < QUESTIONS.length - 1) {
+      setTimeout(() => { setCurrentQ((p) => p + 1); setStitchMood("normal"); }, 2000);
+    } else {
+      setAllDone(true);
+    }
+  };
+
+  const stitchSrc = stitchMood === "happy" ? STITCH_HAPPY : stitchMood === "sad" ? STITCH_SAD : STITCH_NORMAL;
+
+  return (
+    <section className="py-24 px-4 w-full flex justify-center" data-testid="love-quiz">
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-[390px] text-center"
+      >
+        <h2 className="font-script text-4xl text-primary mb-2">Bir Sorum Var...</h2>
+        <div className="h-[1px] w-20 bg-primary/20 mx-auto mb-10" />
+
+        {/* Stitch */}
+        <motion.div
+          className="relative w-36 h-36 mx-auto mb-8"
+          animate={stitchMood === "sad"
+            ? { rotate: [-8, 8, -8], y: [0, -4, 0] }
+            : stitchMood === "happy"
+            ? { scale: [1, 1.15, 1], y: [0, -10, 0] }
+            : { y: [0, -6, 0] }
+          }
+          transition={{ repeat: Infinity, duration: stitchMood === "happy" ? 0.6 : 2, ease: "easeInOut" }}
+        >
+          <AnimatePresence mode="wait">
+            <motion.img
+              key={stitchSrc}
+              src={stitchSrc}
+              alt="Stitch"
+              className="w-full h-full object-contain drop-shadow-xl"
+              initial={{ opacity: 0, scale: 0.7 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.7 }}
+              transition={{ duration: 0.35 }}
+            />
+          </AnimatePresence>
+
+          {/* Reaction bubbles */}
+          <AnimatePresence>
+            {stitchMood === "happy" && (
+              <motion.div
+                key="happy-bubble"
+                initial={{ opacity: 0, scale: 0, y: 0 }}
+                animate={{ opacity: 1, scale: 1, y: -20 }}
+                exit={{ opacity: 0, scale: 0 }}
+                className="absolute -top-6 -right-2 bg-primary text-white text-xs font-serif px-2 py-1 rounded-full shadow"
+              >
+                Yeeey! 💜
+              </motion.div>
+            )}
+            {stitchMood === "sad" && (
+              <motion.div
+                key="sad-bubble"
+                initial={{ opacity: 0, scale: 0, y: 0 }}
+                animate={{ opacity: 1, scale: 1, y: -20 }}
+                exit={{ opacity: 0, scale: 0 }}
+                className="absolute -top-6 -right-2 bg-secondary text-foreground/80 text-xs font-serif px-2 py-1 rounded-full shadow"
+              >
+                Neden? 😢
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        {!allDone ? (
+          <>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={currentQ}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -16 }}
+                transition={{ duration: 0.4 }}
+                className="font-serif text-2xl text-foreground/85 mb-10"
+              >
+                {QUESTIONS[currentQ]}
+              </motion.p>
+            </AnimatePresence>
+
+            {/* Button area — tall enough for Hayır to bounce around */}
+            <div className="relative h-40 flex items-center justify-center">
+              {/* Evet grows */}
+              <motion.button
+                onClick={handleEvet}
+                animate={{ scale: evetScale }}
+                whileTap={{ scale: evetScale * 0.94 }}
+                transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                className="absolute bg-primary text-white font-serif shadow-lg rounded-full"
+                style={{ padding: "0.75rem 1.75rem", fontSize: `${Math.min(1 + noCount * 0.06, 1.6)}rem` }}
+                data-testid="button-evet"
+              >
+                Evet 💜
+              </motion.button>
+
+              {/* Hayır runs away */}
+              <motion.button
+                onHoverStart={moveHayir}
+                onTouchStart={moveHayir}
+                onClick={moveHayir}
+                animate={{ x: hayirPos.x, y: hayirPos.y }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                className="absolute bg-secondary/80 text-foreground/70 font-serif text-base px-5 py-3 rounded-full shadow"
+                data-testid="button-hayir"
+              >
+                Hayır
+              </motion.button>
+            </div>
+
+            <AnimatePresence>
+              {noCount > 2 && (
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="text-sm text-primary/60 font-serif italic mt-2"
+                >
+                  {noCount > 6
+                    ? "Yakalamaya çalışıyorsun değil mi? 😏"
+                    : "Hayır diyemezsin buna..."}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ type: "spring", bounce: 0.5 }}
+            className="space-y-5 pt-2"
+          >
+            <h3 className="font-script text-6xl text-primary">Biliyordum!</h3>
+            <p className="font-serif text-xl text-foreground/75">Seninle her şey daha güzel 💜</p>
+            <motion.div
+              animate={{ rotate: [0, 15, -15, 0], scale: [1, 1.2, 1] }}
+              transition={{ repeat: Infinity, duration: 1.5 }}
+              className="text-4xl"
+            >
+              💜
+            </motion.div>
+          </motion.div>
+        )}
+      </motion.div>
+    </section>
+  );
+};
+
 const FloatingParticles = () => {
   const [particles, setParticles] = useState<{ id: number; type: string; left: number; delay: number; duration: number; size: number }[]>([]);
 
@@ -330,6 +515,9 @@ export default function App() {
                 <PhotoCard src={photo4} caption="Seninle Her Yer Güzel" index={3} />
               </div>
             </section>
+
+            {/* Love Quiz */}
+            <LoveQuiz />
 
             {/* Poem */}
             <section className="py-32 px-4 w-full wave-bg relative">
