@@ -120,7 +120,6 @@ export default function App() {
 
   return (
     <div className="min-h-[100dvh] w-full bg-background relative selection:bg-primary/20">
-
       {/* Hidden YouTube player for background music */}
       {entered && (
         <iframe
@@ -131,7 +130,6 @@ export default function App() {
           title="background-music"
         />
       )}
-
       <AnimatePresence mode="wait">
         {!entered ? (
           <motion.div
@@ -290,12 +288,7 @@ export default function App() {
                 >
                   <Heart className="w-8 h-8 mx-auto text-primary/60 fill-primary/40" />
                 </motion.div>
-                <p className="font-serif text-xl md:text-2xl leading-relaxed text-foreground/85 italic">
-                  Seninle geçen her gün, hayatımın en güzel hediyesi.
-                  Gülüşünle aydınlanan dünyam, varlığınla anlam buluyor.
-                  Bugün senin günün — ama asıl kutlanması gereken,
-                  benim hayatıma kattığın o eşsiz güzellik.
-                </p>
+                <p className="font-serif text-xl md:text-2xl leading-relaxed text-foreground/85 italic">Seninle geçen her an, hayatımın en güzel hediyesi. Gülüşün, bakışın, dokunuşun ve sevgin benim için tarif edilemez bir mutluluk, seni seviyorum son sevgilim.</p>
                 <div className="mt-10 h-[1px] w-24 bg-primary/20 mx-auto" />
               </motion.div>
             </section>
