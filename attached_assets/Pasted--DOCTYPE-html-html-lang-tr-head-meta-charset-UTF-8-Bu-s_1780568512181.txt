@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <!-- Bu satır sitenin telefon ekranına tam oturmasını sağlar -->
+    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1.0">
+    <title>İyi Ki Doğdun Sevgilim</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        /* Mobil Giriş Ekranı */
+        #giris-ekrani {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #ff4d6d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            transition: opacity 0.8s ease;
+        }
+        .kalp-butonu {
+            background: white;
+            color: #ff4d6d;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            animation: nabiz 1.5s infinite;
+            cursor: pointer;
+        }
+        @keyframes nabiz {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        /* Gizleme Sınıfı */
+        .gizle { opacity: 0; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Telefonu açınca ilk karşısına çıkacak ekran -->
+    <div id="giris-ekrani">
+        <h2 style="color: white; margin-bottom: 20px; font-weight: 300;">Sadece Senin İçin...</h2>
+        <button class="kalp-butonu" onclick="siteyiAc()">Dokun Hazırsan ❤️</button>
+    </div>
+
+    <!-- Sitenin Asıl İçeriği Buraya Gelecek -->
+    <div id="ana-icerik" style="text-align: center; padding: 20px;">
+        <h1 style="color: #ff4d6d;">İyi Ki Doğdun Sevgilim! 🎉</h1>
+        <p>Burası bizim dünyamız...</p>
+    </div>
+
+    <!-- Arka plan müziği için (Müzik linkini değiştirin) -->
+    <audio id="muzik" src="https://soundhelix.com" loop></audio>
+
+    <script>
+        function siteyiAc() {
+            // Müziği başlatır (Mobilde kullanıcının dokunması şarttır)
+            document.getElementById('muzik').play();
+            // Giriş ekranını karartarak yok eder
+            document.getElementById('giris-ekrani').classList.add('gizle');
+        }
+    </script>
+</body>
+</html>
