@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { Heart, Music, MusicOff } from "lucide-react";
+import { Heart, Music, VolumeX } from "lucide-react";
 
 const YOUTUBE_VIDEO_ID = "Nq4fzLfNhzE";
 
@@ -224,7 +224,7 @@ export default function App() {
               whileTap={{ scale: 0.9 }}
               data-testid="button-music-toggle"
             >
-              {musicPlaying ? <Music size={18} /> : <MusicOff size={18} />}
+              {musicPlaying ? <Music size={18} /> : <VolumeX size={18} />}
             </motion.button>
 
             {/* ── Hero ── */}
